@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06080f">
+<title>До Нового года — обратный отсчёт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#06080f;--ink:#eef1f8;--muted:#8d94ab;--dim:#565e78;
+ --gold:#e8c97a;--gold-soft:rgba(232,201,122,.14);
+ --line:rgba(226,232,255,.12);--glass:rgba(255,255,255,.032);
+ --font:"Space Grotesk","Segoe UI",-apple-system,Roboto,sans-serif;
+ --body:"Inter","Segoe UI",-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-width:320px;background:
+ radial-gradient(ellipse at 50% -8%,rgba(96,118,190,.16),transparent 44%),
+ radial-gradient(ellipse at 88% 62%,rgba(232,201,122,.05),transparent 36%),
+ var(--bg);
+ color:var(--ink);font:15px/1.7 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:10;pointer-events:none;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+.pointer-light{position:fixed;z-index:0;pointer-events:none;width:440px;height:440px;left:var(--mx,50%);top:var(--my,32%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(232,201,122,.06),transparent 68%);filter:blur(12px)}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+
+/* ---------- Первый экран ---------- */
+.hero{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px 46px;text-align:center;isolation:isolate}
+.overline{display:flex;align-items:center;gap:12px;color:var(--gold);font:10px/1 ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:rise .8s .15s cubic-bezier(.16,1,.3,1) forwards}
+.overline:before,.overline:after{content:"";width:30px;height:1px;background:var(--gold);box-shadow:0 0 10px rgba(232,201,122,.55);opacity:.7}
+.stage{position:relative;display:grid;place-items:center;margin-top:8px;opacity:0;animation:stageIn 1.3s .3s cubic-bezier(.16,1,.3,1) forwards}
+.dial{position:absolute;width:min(78vmin,620px);aspect-ratio:1;pointer-events:none}
+.dial svg{width:100%;height:100%;overflow:visible}
+.dial-glow{position:absolute;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(232,201,122,.12),rgba(120,150,230,.045) 45%,transparent 70%);filter:blur(20px);animation:breath 8s ease-in-out infinite}
+.count{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,auto);gap:clamp(10px,3vw,34px);align-items:end;padding:26px clamp(14px,3vw,40px)}
+.cell{position:relative}
+.cell+.cell:before{content:"";position:absolute;left:calc(clamp(10px,3vw,34px)/-2);top:12%;bottom:26%;width:1px;background:linear-gradient(to bottom,transparent,var(--line) 30%,var(--line) 70%,transparent)}
+.num{display:block;font-family:var(--font);font-weight:700;font-size:clamp(52px,11.5vw,138px);line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink);text-shadow:0 14px 60px rgba(0,0,0,.55)}
+.num.tick{animation:tick .5s cubic-bezier(.16,1,.3,1)}
+.lab{display:block;margin-top:12px;color:var(--dim);font:9px/1 ui-monospace,monospace;letter-spacing:.26em;text-transform:uppercase}
+.hero-sub{margin-top:34px;color:var(--muted);font-size:13px;letter-spacing:.02em;opacity:0;animation:rise .8s .55s cubic-bezier(.16,1,.3,1) forwards}
+.hero-sub b{color:#cdd4e8;font-weight:500}
+.cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:11px;color:var(--dim);font:8px/1 ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:0;animation:rise .8s .8s forwards}
+.cue:after{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);animation:cue 2.2s ease-in-out infinite}
+
+/* ---------- Фитиль: хореография скролла ---------- */
+.fuse-wrap{position:relative;z-index:1;height:190vh}
+.fuse-scene{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:hidden}
+.fuse-scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 78%,rgba(232,201,122,.07),transparent 52%)}
+.fuse-col{position:relative;display:flex;flex-direction:column;align-items:center;gap:0}
+.fuse-title{color:var(--dim);font:9px/1 ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;margin-bottom:42px}
+.fuse-track{position:relative;width:1px;height:min(34vh,300px);background:rgba(226,232,255,.14)}
+.fuse-fill{position:absolute;inset:0;background:linear-gradient(to bottom,var(--gold),#f6e3ae);transform-origin:top;transform:scaleY(var(--p,0));box-shadow:0 0 14px rgba(232,201,122,.5)}
+.fuse-dot{position:absolute;left:50%;top:calc(var(--p,0)*100%);width:9px;height:9px;border-radius:50%;background:#f6e3ae;box-shadow:0 0 18px 4px rgba(232,201,122,.55);transform:translate(-50%,-50%)}
+.burst{width:150px;height:150px;margin-top:6px;transform:scale(var(--b,0)) rotate(var(--br,-90deg));opacity:var(--bo,0);transition:transform .12s linear,opacity .12s linear}
+.burst svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 22px rgba(232,201,122,.5))}
+.fuse-word{margin-top:30px;font-family:var(--font);font-weight:700;font-size:clamp(34px,6vw,64px);letter-spacing:-.05em;color:var(--ink);opacity:var(--wo,0);transform:translateY(calc((1 - var(--wo,0)) * 18px))}
+.fuse-word span{color:var(--gold)}
+.fuse-hint{margin-top:14px;color:var(--dim);font:8px/1 ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;opacity:var(--wo,0)}
+
+/* ---------- Финал ---------- */
+.foot{position:relative;z-index:1;padding:56px 24px 44px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;max-width:980px;margin:0 auto;color:var(--dim);font:8px/1.6 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+.state-msg{position:relative;z-index:2;text-align:center;font-family:var(--font);font-weight:700;font-size:clamp(38px,8vw,96px);letter-spacing:-.06em;line-height:1;color:var(--ink);display:none}
+.state-msg span{color:var(--gold)}
+body.celebrate .count,body.celebrate .hero-sub{display:none}
+body.celebrate .state-msg{display:block;animation:stageIn 1s cubic-bezier(.16,1,.3,1)}
+
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stageIn{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(6px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes breath{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.1);opacity:1}}
+@keyframes tick{0%{transform:translateY(-.12em);opacity:.35}100%{transform:translateY(0);opacity:1}}
+@keyframes cue{0%,100%{transform:scaleX(.5);transform-origin:left;opacity:.4}50%{transform:scaleX(1);opacity:1}}
+
+@media(max-width:640px){
+ .count{grid-template-columns:repeat(2,auto);gap:26px 34px;padding:20px 10px}
+ .cell+.cell:before{display:none}
+ .cell:nth-child(odd):before{content:"";display:block;position:absolute;right:calc(34px/-2);top:8%;bottom:22%;width:1px;background:linear-gradient(to bottom,transparent,var(--line) 30%,var(--line) 70%,transparent)}
+ .hero-sub{font-size:12px;max-width:280px}
+ .foot{flex-direction:column;align-items:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ #snow{display:none}
+ .fuse-wrap{height:100svh}
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="pointer-light" aria-hidden="true"></div>
+
+<main class="hero">
+ <div class="overline">Обратный отсчёт · полночь близко</div>
+
+ <div class="stage">
+  <div class="dial" aria-hidden="true">
+   <div class="dial-glow"></div>
+   <svg viewBox="0 0 700 700" fill="none" xmlns="http://www.w3.org/2000/svg" id="dialSvg">
+    <defs>
+     <radialGradient id="coreGlow"><stop stop-color="#E8C97A" stop-opacity=".3"/><stop offset="1" stop-color="#E8C97A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="350" cy="350" r="200" fill="url(#coreGlow)" opacity=".5"/>
+    <g id="ticks" stroke="#e8c97a"></g>
+    <circle cx="350" cy="350" r="318" stroke="#e8c97a" stroke-opacity=".12" stroke-dasharray="1 8"/>
+    <circle cx="350" cy="350" r="262" stroke="#e8c97a" stroke-opacity=".09" stroke-dasharray="2 7"/>
+    <ellipse cx="350" cy="350" rx="330" ry="118" stroke="#e8c97a" stroke-opacity=".16" transform="rotate(-24 350 350)"/>
+    <g id="handH"><line x1="350" y1="350" x2="350" y2="236" stroke="#eef1f8" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/></g>
+    <g id="handM"><line x1="350" y1="350" x2="350" y2="192" stroke="#eef1f8" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g id="handS"><line x1="350" y1="368" x2="350" y2="150" stroke="#e8c97a" stroke-width="1.1" stroke-linecap="round"/><circle cx="350" cy="150" r="3.4" fill="#e8c97a"/></g>
+    <circle cx="350" cy="350" r="6.5" fill="#0a0d16" stroke="#e8c97a" stroke-opacity=".85"/>
+    <circle cx="350" cy="350" r="2.2" fill="#e8c97a"/>
+    <g id="sat"><circle r="4" fill="#f6e3ae"><animateMotion dur="26s" repeatCount="indefinite" path="M 350 350 m -330 0 a 330 118 -24 1 0 660 0 a 330 118 -24 1 0 -660 0"/></circle></g>
+   </svg>
+  </div>
+
+  <div class="count" role="timer" aria-label="Время до Нового года">
+   <div class="cell"><span class="num" id="d">--</span><span class="lab">Дней</span></div>
+   <div class="cell"><span class="num" id="h">--</span><span class="lab">Часов</span></div>
+   <div class="cell"><span class="num" id="m">--</span><span class="lab">Минут</span></div>
+   <div class="cell"><span class="num" id="s">--</span><span class="lab">Секунд</span></div>
+  </div>
+ </div>
+
+ <div class="state-msg" id="celebrateMsg">С Новым<br><span>годом.</span></div>
+
+ <p class="hero-sub">До <b id="targetLabel">1 января, 00:00</b> по твоему локальному времени. Страница считает сама — без библиотек, без сервера, просто оставь её открытой.</p>
+ <div class="cue">Прокрути — зажги фитиль</div>
+</main>
+
+<section class="fuse-wrap" aria-label="Фитиль Нового года">
+ <div class="fuse-scene">
+  <div class="fuse-col">
+   <div class="fuse-title">Скролл поджигает фитиль</div>
+   <div class="fuse-track"><i class="fuse-fill"></i><i class="fuse-dot"></i></div>
+   <div class="burst" aria-hidden="true">
+    <svg viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+     <g stroke="#e8c97a" stroke-linecap="round">
+      <path d="M75 8v26M75 116v26M8 75h26M116 75h26" stroke-width="1.6"/>
+      <path d="M28 28l17 17M105 105l17 17M122 28l-17 17M45 105l-17 17" stroke-width="1.2" stroke-opacity=".75"/>
+      <path d="M75 44v12M75 94v12M44 75h12M94 75h12" stroke-width="1.4" stroke-opacity=".9"/>
+     </g>
+     <circle cx="75" cy="75" r="7" fill="#f6e3ae"/>
+     <circle cx="75" cy="75" r="15" stroke="#e8c97a" stroke-opacity=".4" stroke-dasharray="2 5"/>
+    </svg>
+   </div>
+   <div class="fuse-word">Вспышка — <span>и новый год</span></div>
+   <div class="fuse-hint">фитиль догорел · встречай</div>
+  </div>
+ </div>
+</section>
+
+<footer class="foot">
+ <span>NY TIMER · PURE HTML + JS</span>
+ <span>Локальное время · без библиотек</span>
+</footer>
+
+<script>
+(() => {
+ "use strict";
+ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+ /* === Циферблат: 60 меток, каждая 5-я длиннее === */
+ const ticks = document.getElementById("ticks");
+ const NS = "http://www.w3.org/2000/svg";
+ for (let i = 0; i < 60; i++) {
+  const a = i * 6 * Math.PI / 180, long = i % 5 === 0;
+  const r1 = long ? 296 : 305, r2 = 312;
+  const l = document.createElementNS(NS, "line");
+  l.setAttribute("x1", 350 + Math.sin(a) * r1);
+  l.setAttribute("y1", 350 - Math.cos(a) * r1);
+  l.setAttribute("x2", 350 + Math.sin(a) * r2);
+  l.setAttribute("y2", 350 - Math.cos(a) * r2);
+  l.setAttribute("stroke-opacity", long ? ".55" : ".22");
+  l.setAttribute("stroke-width", long ? "1.6" : ".9");
+  ticks.appendChild(l);
+ }
+
+ /* === Стрелки: реальное время === */
+ const hH = document.getElementById("handH"),
+       hM = document.getElementById("handM"),
+       hS = document.getElementById("handS");
+ function hands() {
+  const t = new Date();
+  const s = t.getSeconds() + t.getMilliseconds() / 1000;
+  const m = t.getMinutes() + s / 60;
+  const h = (t.getHours() % 12) + m / 60;
+  hS.setAttribute("transform", `rotate(${s * 6} 350 350)`);
+  hM.setAttribute("transform", `rotate(${m * 6} 350 350)`);
+  hH.setAttribute("transform", `rotate(${h * 30} 350 350)`);
+ }
+
+ /* === Отсчёт до ближайшего 1 января === */
+ const el = {};
+ for (const k of ["d", "h", "m", "s"])
+  el[k] = document.getElementById(k);
+ const target = (() => {
+  const n = new Date();
+  const t = new Date(n.getFullYear() + 1, 0, 1);
+  document.getElementById("targetLabel").textContent =
+   "1 января " + t.getFullYear() + ", 00:00";
+  return t;
+ })();
+ const prev = { d: -1, h: -1, m: -1, s: -1 };
+ function setNum(k, v, len) {
+  v = String(v).padStart(len, "0");
+  if (prev[k] === v) return;
+  prev[k] = v;
+  el[k].textContent = v;
+  if (!reduce) { el[k].classList.remove("tick"); void el[k].offsetWidth; el[k].classList.add("tick"); }
+ }
+ function tick() {
+  const diff = target - Date.now();
+  if (diff <= 0) { document.body.classList.add("celebrate"); return; }
+  const dd = Math.floor(diff / 864e5);
+  setNum("d", dd, 2);
+  setNum("h", Math.floor(diff / 36e5) % 24, 2);
+  setNum("m", Math.floor(diff / 6e4) % 60, 2);
+  setNum("s", Math.floor(diff / 1e3) % 60, 2);
+ }
+
+ /* === Фитиль: прогресс скролла -> геометрия сцены === */
+ const wrap = document.querySelector(".fuse-wrap"),
+       scene = document.querySelector(".fuse-scene");
+ let raf = 0;
+ function fuse() {
+  const r = wrap.getBoundingClientRect();
+  const span = r.height - innerHeight;
+  const p = Math.min(1, Math.max(0, -r.top / (span || 1)));
+  const hot = Math.min(1, p / .86);                 // фитиль горит до 86%
+  const b = Math.min(1, Math.max(0, (p - .86) / .12)); // вспышка на финише
+  scene.style.setProperty("--p", hot.toFixed(4));
+  scene.style.setProperty("--b", b.toFixed(3));
+  scene.style.setProperty("--br", (-90 + b * 90).toFixed(1) + "deg");
+  scene.style.setProperty("--bo", Math.min(1, b * 1.6).toFixed(3));
+  scene.style.setProperty("--wo", Math.min(1, Math.max(0, (p - .9) / .09) * 1.15).toFixed(3));
+ }
+ function onScroll() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; fuse(); }); }
+ addEventListener("scroll", onScroll, { passive: true });
+
+ /* === Свет за курсором === */
+ const root = document.documentElement;
+ if (!reduce && matchMedia("(pointer:fine)").matches) {
+  addEventListener("pointermove", e => {
+   root.style.setProperty("--mx", e.clientX + "px");
+   root.style.setProperty("--my", e.clientY + "px");
+  }, { passive: true });
+ }
+
+ /* === Снег: лёгкий canvas, ~70 хлопьев === */
+ const cv = document.getElementById("snow"), cx = cv.getContext("2d");
+ let W, H, flakes = [];
+ function size() {
+  W = cv.width = innerWidth * devicePixelRatio;
+  H = cv.height = innerHeight * devicePixelRatio;
+ }
+ function seed() {
+  flakes = Array.from({ length: 70 }, () => ({
+   x: Math.random() * W, y: Math.random() * H,
+   r: (Math.random() * 1.6 + .6) * devicePixelRatio,
+   vy: (Math.random() * .45 + .18) * devicePixelRatio,
+   vx: (Math.random() - .5) * .25 * devicePixelRatio,
+   ph: Math.random() * 6.28
+  }));
+ }
+ function drawSnow(t) {
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = "rgba(238,241,248,.75)";
+  for (const f of flakes) {
+   f.y += f.vy; f.ph += .008;
+   const x = f.x + Math.sin(f.ph + t * .0002) * 18 * devicePixelRatio;
+   if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+   cx.beginPath(); cx.arc(x, f.y, f.r, 0, 6.283); cx.fill();
+  }
+ }
+ let snowRaf = 0;
+ function loop(t) { hands(); drawSnow(t); snowRaf = requestAnimationFrame(loop); }
+ addEventListener("resize", () => { size(); seed(); }, { passive: true });
+
+ size(); seed(); hands(); tick(); fuse();
+ setInterval(tick, 250);
+ if (!reduce) loop(); else setInterval(hands, 1000);
+})();
+</script>
+</body>
+</html>

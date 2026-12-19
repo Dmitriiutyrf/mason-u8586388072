@@ -1,0 +1,1 @@
+emotion=«полночь перед салютом: тихое сосредоточенное ожидание, не громкий праздник» | palette=deep-midnight #06080f + champagne-gold #e8c97a (noir+crypto mix) | fonts=Space Grotesk (display/digits) + Inter (text) + ui-monospace (labels)
